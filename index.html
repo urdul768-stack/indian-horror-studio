@@ -1,108 +1,239 @@
-<!doctype html>
-<html lang="hi">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Indian Horror Stories Studio</title>
-<style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#10131d;color:#f2f3f8;font:16px system-ui,Arial}
-header{padding:18px;background:#191f30;border-bottom:1px solid #30384d}h1{font-size:22px;margin:0 0 5px}p{color:#b9c1d4;line-height:1.5}.wrap{max-width:900px;margin:auto;padding:14px}.card{background:#191f30;border:1px solid #30384d;border-radius:14px;padding:14px;margin:12px 0}
-label{display:block;font-weight:650;margin:10px 0 6px}input,textarea,select,button{font:inherit;width:100%;border-radius:9px;padding:11px;border:1px solid #46516c;background:#0e1422;color:#fff}
-textarea{min-height:82px}button{background:#7257d8;border:0;font-weight:700;margin-top:10px;cursor:pointer}button.secondary{background:#35415d}button:disabled{opacity:.5}
-small{color:#aeb8cb}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bar{display:flex;gap:8px;flex-wrap:wrap}.bar button{flex:1;min-width:130px}
-canvas{width:100%;height:auto;background:#060b19;border-radius:10px;border:1px solid #46516c}
-.scene{padding:10px;border-bottom:1px solid #30384d}.scene b{color:#d7c8ff}.status{white-space:pre-wrap;color:#d9d2ff}.warn{color:#ffd38a}.ok{color:#9be4b1}
-@media(max-width:600px){.grid{grid-template-columns:1fr}h1{font-size:19px}}
-</style></head>
-<body>
-<header><div class="wrap"><h1>👻 Indian Horror Stories Studio</h1><small>Hindi horror storyboard + basic 2D cutout-style animation prototype</small></div></header>
-<div class="wrap">
-<div class="card">
-<h2>1. Gemini setup</h2>
-<p>Google AI Studio se apni Gemini API key banayein. Key sirf apne private phone/browser session mein paste karein. Is file ya public GitHub code mein key save nahi hoti.</p>
-<label>Gemini API key</label><input id="key" type="password" placeholder="Paste your API key here" autocomplete="off">
-<label>Horror story ka topic</label><textarea id="topic">Ek sunsaan gaon ka shraapit kuaan, jahan har raat 12 baje kisi bachche ki awaaz aati hai.</textarea>
-<div class="grid"><div><label>Video duration</label><select id="duration"><option value="5">5 minutes</option></select></div><div><label>Output size</label><select id="size"><option value="1280x720">720p (recommended)</option><option value="1920x1080">1080p (heavy)</option></select></div></div>
-<button id="generate">Generate Hindi Horror Story + 30 Scenes</button>
-<div id="status" class="status" aria-live="polite"></div>
-</div>
-<div class="card">
-<h2>2. Story / scene list</h2><div id="story"><small>Gemini se story generate karne ke baad yahan scenes dikhenge.</small></div>
-<div class="bar"><button class="secondary" id="downloadScript" disabled>Download Hindi Script (.txt)</button></div>
-</div>
-<div class="card">
-<h2>3. Optional Hindi voice MP3</h2>
-<p>Apni Hindi narration MP3 upload karein. Voice audio video recording ke saath mix hogi. MP3 ko 5 minutes ke aas-paas rakhein.</p>
-<input type="file" id="audio" accept="audio/*">
-<small id="audioInfo">No voice file selected.</small>
-</div>
-<div class="card">
-<h2>4. Preview and render</h2>
-<canvas id="screen" width="1280" height="720"></canvas>
-<div class="bar"><button class="secondary" id="preview" disabled>Preview Animation</button><button id="render" disabled>Render / Record Video</button></div>
-<div id="renderStatus" class="status"></div>
-<p class="warn"><b>Note:</b> Browser recording downloads WebM, not MP4. Convert the WebM to MP4 in a free mobile video editor such as CapCut, or another editor you already use. This prototype draws simple animated 2D scenes; it does not yet generate detailed AI character artwork.</p>
-</div>
-<div class="card">
-<h2>5. How to use on Android</h2>
-<ol><li>Upload this folder to a private or public GitHub repository only after reading the API-key warning in README.</li><li>Enable GitHub Pages for the repository, or open the HTML using an Android HTML preview app/browser.</li><li>Open the published HTTPS page in Chrome.</li><li>Paste your Gemini API key, enter a story topic, and tap Generate.</li><li>Upload your Hindi voice MP3, preview, then render. Keep Chrome open until download finishes.</li><li>Import the WebM into your mobile editor and export as MP4 720p. Try 1080p only if your phone handles it.</li></ol>
-</div>
-</div>
-<script>
-const $=id=>document.getElementById(id);
-let scenes=[],storyText="",voiceFile=null,animId=null;
-const status=(s)=>$('status').textContent=s;
-function cleanJSON(t){t=t.trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();let a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)t=t.slice(a,b+1);return JSON.parse(t)}
-$('generate').onclick=async()=>{
- const key=$('key').value.trim(),topic=$('topic').value.trim();
- if(!key||!topic){status('API key aur story topic dono enter karein.');return}
- $('generate').disabled=true;status('Gemini se story aur 30 scenes ban rahe hain…');
- const prompt=`Write an original Hindi horror story for a 5-minute YouTube video. Return ONLY valid JSON with keys title, intro, ending, scenes. scenes must be exactly 30 objects, each with scene (1-30), duration_seconds (10), narration (Hindi Devanagari, 1-2 sentences), dialogue (Hindi or empty), visual (short visual direction), sound (sound effect idea). Total runtime 300 seconds. Keep character names and appearance consistent. No copyrighted characters or copied story.`;
- try{
- https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify ('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/jsones.json();if(!res.ok)throw new Error(data.error?.message||'Gemini API request failed');
-  const raw=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';const obj=cleanJSON(raw);
-  if(!Array.isArray(obj.scenes)||obj.scenes.length!==30)throw new Error('Gemini ne exactly 30 scenes nahi diye. Dobara Generate karein.');
-  scenes=obj.scenes;storyText=`${obj.title}\n\n${obj.intro||''}\n\n`+scenes.map(s=>`SCENE ${s.scene}\n${s.narration}\nDialogue: ${s.dialogue||''}\nVisual: ${s.visual}\nSound: ${s.sound}`).join('\n\n')+`\n\n${obj.ending||''}`;
-  $('story').innerHTML='<h3>'+esc(obj.title||'Hindi Horror Story')+'</h3><p>'+esc(obj.intro||'')+'</p>'+scenes.map(s=>`<div class="scene"><b>Scene ${s.scene} · 10 sec</b><p>${esc(s.narration)}</p><small>Visual: ${esc(s.visual)}<br>Dialogue: ${esc(s.dialogue||'—')}<br>Sound: ${esc(s.sound||'')}</small></div>`).join('')+'<p>'+esc(obj.ending||'')+'</p>';
-  $('downloadScript').disabled=false;$('preview').disabled=false;$('render').disabled=false;status('Done! 30 scenes ready. Ab voice MP3 upload karein ya animation preview karein.');
- }catch(e){status('Error: '+e.message+'\nAPI key, internet aur Gemini free-tier quota check karein.');}
- finally{$('generate').disabled=false}
-};
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('downloadScript').onclick=()=>download(new Blob([storyText],{type:'text/plain;charset=utf-8'}),'hindi-horror-script.txt');
-function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),t'audio').onchange=e=>{voiceFile=e.target.files[0]||null;$('audioInfo').textContent=voiceFile?`${voiceFile.name} · ${(voiceFile.size/1024/1024).toFixed(1)} MB`:'No voice file selected.'};
-const canvas=$('screen'),ctx=canvas.getContext('2d');
-function drawScene(t,idx){
- const w=canvas.width,h=canvas.height,s=scenes[idx]||{visual:'A haunted village at night',narration:''};
- let g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#071126');g.addColorStop(.65,'#20213a');g.addColorStop(1,'#090b15');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
- ctx.fillStyle='#e6e6d0';ctx.beginPath();ctx.arc(w*.78,h*.2,55,0,Math.PI*2);ctx.fill();
- for(let i=0;i<8;i++){let x=i*w/7;ctx.fillStyle='#080d18';ctx.fillRect(x,h*.55,80,h*.45);ctx.beginPath();ctx.moveTo(x-15,h*.55);ctx.lineTo(x+35,h*.35);ctx.lineTo(x+95,h*.55);ctx.fill()}
- // haunted house
- ctx.fillStyle='#080a12';ctx.fillRect(w*.35,h*.42,w*.32,h*.35);ctx.beginPath();ctx.moveTo(w*.31,h*.43);ctx.lineTo(w*.51,h*.25);ctx.lineTo(w*.72,h*.43);ctx.fill();
- ctx.fillStyle='#d77b36';ctx.fillRect(w*.46,h*.53,45,75);ctx.fillStyle='#f7c86c';ctx.fillRect(w*.38,h*.49,30,35);ctx.fillRect(w*.61,h*.49,30,35);
- // moving ghost
- let gx=w*.18+Math.sin(t/900+idx)*w*.035,gy=h*.62+Math.sin(t/400)*12;
- ctx.fillStyle='rgba(220,235,255,.88)';ctx.beginPath();ctx.arc(gx,gy-55,35,Math.PI,0);ctx.lineTo(gx+35,gy+55);ctx.quadraticCurveTo(gx+20,gy+38,gx,gy+58);ctx.quadraticCurveTo(gx-20,gy+38,gx-35,gy+55);ctx.closePath();ctx.fill();
- ctx.fillStyle='#111a2d';ctx.beginPath();ctx.arc(gx-12,gy-55,5,0,7);ctx.arc(gx+12,gy-55,5,0,7);ctx.fill();
- ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(25,h-145,w-50,110);
- ctx.fillStyle='#fff';ctx.font='bold 30px system-ui';ctx.fillText(`SCENE ${idx+1}/30`,50,h-100);
- ctx.font='24px system-ui';let line=(s.narration||s.visual||'').slice(0,90);ctx.fillText(line,50,h-58);
- ctx.fillStyle='#c9c8d9';ctx.font='18px system-ui';ctx.fillText((s.visual||'').slice(0,110),50,45);
+<!doctype html>  <html lang="hi">  
+<head>  
+<meta charset="utf-8">  
+<meta name="viewport" content="width=device-width,initial-scale=1">  
+<title>Indian Horror Stories Studio</title>  
+<style>  
+:root{color-scheme:dark}*{box-sizing:border-box}  
+body{margin:0;background:#10131d;color:#f2f3f8;font:16px system-ui,Arial}  
+header{padding:18px;background:#191f30;border-bottom:1px solid #30384d}  
+h1{font-size:22px;margin:0 0 5px}.wrap{max-width:900px;margin:auto;padding:14px}  
+p{color:#b9c1d4;line-height:1.5}.card{background:#191f30;border:1px solid #30384d;border-radius:14px;padding:14px;margin:12px 0}  
+label{display:block;font-weight:650;margin:10px 0 6px}  
+input,textarea,select,button{font:inherit;width:100%;border-radius:9px;padding:11px;border:1px solid #46516c;background:#0e1422;color:#fff}  
+textarea{min-height:82px}button{background:#7257d8;border:0;font-weight:700;margin-top:10px;cursor:pointer}  
+button.secondary{background:#35415d}button:disabled{opacity:.5}  
+small{color:#aeb8cb}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}  
+.bar{display:flex;gap:8px;flex-wrap:wrap}.bar button{flex:1;min-width:130px}  
+canvas{display:block;width:100%;height:auto;background:#060b19;border-radius:10px;border:1px solid #46516c}  
+.scene{padding:10px;border-bottom:1px solid #30384d}.scene b{color:#d7c8ff}  
+.status{white-space:pre-wrap;color:#d9d2ff}.warn{color:#ffd38a}.ok{color:#9be4b1}  
+@media(max-width:600px){.grid{grid-template-columns:1fr}h1{font-size:19px}}  
+</style>  
+</head>  
+<body>  
+<header><div class="wrap"><h1>👻 Indian Horror Stories Studio</h1><small>Hindi horror storyboard + basic 2D cutout-style animation</small></div></header>  
+<div class="wrap">  
+  <div class="card">  
+    <h2>1. Gemini setup</h2>  
+    <p>Google AI Studio se apni Gemini API key banayein. Key sirf apne browser mein paste karein. GitHub code mein key save na karein.</p>  
+    <label for="key">Gemini API key</label><input id="key" type="password" placeholder="Paste your API key here" autocomplete="off">  
+    <label for="topic">Horror story ka topic</label>  
+    <textarea id="topic">Ek sunsaan gaon ka shraapit kuaan, jahan har raat 12 baje kisi bachche ki awaaz aati hai.</textarea>  
+    <div class="grid">  
+      <div><label for="duration">Video duration</label><select id="duration"><option value="5">5 minutes</option></select></div>  
+      <div><label for="size">Output size</label><select id="size"><option value="1280x720">720p (recommended)</option><option value="1920x1080">1080p (heavy)</option></select></div>  
+    </div>  
+    <button id="generate">Generate Hindi Horror Story + 30 Scenes</button>  
+    <div id="status" class="status" aria-live="polite"></div>  
+  </div>  
+  <div class="card">  
+    <h2>2. Story / scene list</h2><div id="story"><small>Story generate karne ke baad scenes yahan dikhenge.</small></div>  
+    <div class="bar"><button class="secondary" id="downloadScript" disabled>Download Hindi Script (.txt)</button></div>  
+  </div>  
+  <div class="card">  
+    <h2>3. Optional Hindi voice MP3</h2>  
+    <p>Apni Hindi narration MP3 upload karein. Voice audio video recording ke saath mix hogi. MP3 ko lagbhag 5 minutes ka rakhein.</p>  
+    <input type="file" id="audio" accept="audio/*">  
+    <small id="audioInfo">No voice file selected.</small>  
+  </div>  
+  <div class="card">  
+    <h2>4. Preview and render</h2>  
+    <canvas id="screen" width="1280" height="720"></canvas>  
+    <div class="bar"><button class="secondary" id="preview" disabled>Preview Animation</button><button id="render" disabled>Render / Record Video</button></div>  
+    <div id="renderStatus" class="status"></div>  
+    <p class="warn"><b>Note:</b> Browser recording WebM download karta hai, MP4 nahi. WebM ko mobile video editor mein import karke MP4 export karein. Yeh version simple 2D canvas animation banata hai; detailed AI character images abhi generate nahi karta.</p>  
+  </div>  
+  <div class="card">  
+    <h2>5. Android par use</h2>  
+    <ol>  
+      <li>Is file ko GitHub repository mein <b>index.html</b> naam se replace karein.</li>  
+      <li>GitHub Pages ka published HTTPS page Chrome mein kholein.</li>  
+      <li>Apni Gemini API key paste karein, topic likhein aur Generate dabayein.</li>  
+      <li>Hindi narration MP3 upload karein, Preview karein, phir Render karein.</li>  
+      <li>Downloaded WebM ko mobile editor mein import karke MP4 720p export karein.</li>  
+    </ol>  
+  </div>  
+</div>  
+<script>  
+const $ = id => document.getElementById(id);  
+let scenes = [], storyText = "", voiceFile = null, animId = null;  function setStatus(message){ $("status").textContent = message; }
+function cleanJSON(text){
+let t = String(text || "").trim().replace(/^(?:json)?\s*/i, "").replace(/\s*$/, "").trim();
+const first = t.indexOf("{"), last = t.lastIndexOf("}");
+if(first >= 0 && last > first) t = t.slice(first, last + 1);
+return JSON.parse(t);
 }
-function preview(){if(!scenes.length)return;let start=performance.now();function tick(now){let elapsed=(now-start)/1000,idx=Math.min(29,Math.floor(elapsed/10));drawScene(elapsed*1000,idx);if(elapsed<300)animId=requestAnimationFrame(tick)}cancelAnimationFrame(animId);animId=requestAnimationFrame(tick)}
-$('preview').onclick=()=>preview();
-$('render').onclick=async()=>{
- if(!scenes.length)return;
- const btn=$('render');btn.disabled=true;$('renderStatus').textContent='Preparing 5-minute recording. Chrome ko open rakhein…';
- const size=$('size').value.split('x').map(Number);canvas.width=size[0];canvas.height=size[1];
- const fps=24,stream=canvas.captureStream(fps);let audioCtx=null,src=null;
- if(voiceFile){try{audioCtx=new AudioContext();let arr=await voiceFile.arrayBuffer(),buf=await audioCtx.decodeAudioData(arr);src=audioCtx.createBufferSource();src.buffer=buf;let dest=audioCtx.createMediaStreamDestination();src.connect(dest);src.connect(audioCtx.destination);dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));}catch(e){$('renderStatus').textContent='Voice audio read nahi hui: '+e.message;btn.disabled=false;return}}
- let mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
- let rec;try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){$('renderStatus').textContent='Recording unsupported: '+e.message;btn.disabled=false;return}
- let chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{download(new Blob(chunks,{type:rec.mimeType||'video/webm'}),'hindi-horror-5min.webm');stream.getTracks().forEach(t=>t.stop());if(audioCtx)audioCtx.close();$('renderStatus').textContent='Recording complete! WebM download start ho gaya. Isko CapCut mein import karke MP4 720p export karein.';btn.disabled=false};
- rec.start(1000);if(src){await audioCtx.resume();src.start(0)}
- let start=performance.now();
- function frame(now){let elapsed=(now-start)/1000,idx=Math.min(29,Math.floor(elapsed/10));drawScene(elapsed*1000,idx);$('renderStatus').textContent=`Rendering: ${Math.min(300,Math.floor(elapsed))}/300 seconds`;if(elapsed<300)requestAnimationFrame(frame);else rec.stop()}
- requestAnimationFrame(frame);
+function esc(value){
+return String(value ?? "").replace(/[&<>"']/g, c => ({
+"&":"&","<":"<",">":">",'"':""","'":"'"
+}[c]));
+}
+function download(blob, filename){
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url; a.download = filename;
+document.body.appendChild(a); a.click(); a.remove();
+setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+$("generate").addEventListener("click", async () => {
+const key = $("key").value.trim();
+const topic = $("topic").value.trim();
+if(!key || !topic){ setStatus("API key aur story topic dono enter karein."); return; }
+
+const btn = $("generate");
+btn.disabled = true;
+setStatus("Gemini se Hindi story aur 30 scenes ban rahe hain...");
+const prompt = Create an original Hindi horror story for a 5-minute YouTube video based on this topic: ${topic}   Return ONLY valid JSON with keys: title, intro, ending, scenes.   scenes must be exactly 30 objects. Each object must contain:   scene (1-30), duration_seconds (10), narration (Hindi Devanagari, 1-2 sentences),   dialogue (Hindi or empty), visual (short visual direction), sound (sound effect idea).   Total runtime must be 300 seconds. Keep character names and appearance consistent.   Use original content only; do not copy existing stories or copyrighted characters.;
+
+try{
+const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
+const response = await fetch(endpoint, {
+method: "POST",
+headers: {"Content-Type":"application/json"},
+body: JSON.stringify({
+contents: [{parts:[{text:prompt}]}],
+generationConfig: {responseMimeType:"application/json", temperature:0.8}
+})
+});
+const data = await response.json();
+if(!response.ok) throw new Error(data.error?.message || Gemini request failed (${response.status}));
+const raw = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+if(!raw) throw new Error("Gemini ne story text return nahi kiya. API quota/model access check karein.");
+const obj = cleanJSON(raw);
+if(!Array.isArray(obj.scenes) || obj.scenes.length !== 30) throw new Error("Gemini ne exactly 30 scenes nahi diye. Dobara Generate karein.");
+
+scenes = obj.scenes;  
+storyText = `${obj.title || "Hindi Horror Story"}\n\n${obj.intro || ""}\n\n` +  
+  scenes.map(s => `SCENE ${s.scene}\n${s.narration}\nDialogue: ${s.dialogue || ""}\nVisual: ${s.visual || ""}\nSound: ${s.sound || ""}`).join("\n\n") +  
+  `\n\n${obj.ending || ""}`;  
+
+$("story").innerHTML = `<h3>${esc(obj.title || "Hindi Horror Story")}</h3><p>${esc(obj.intro || "")}</p>` +  
+  scenes.map(s => `<div class="scene"><b>Scene ${esc(s.scene)} · 10 sec</b><p>${esc(s.narration)}</p><small>Visual: ${esc(s.visual)}<br>Dialogue: ${esc(s.dialogue || "—")}<br>Sound: ${esc(s.sound || "")}</small></div>`).join("") +  
+  `<p>${esc(obj.ending || "")}</p>`;  
+$("downloadScript").disabled = false;  
+$("preview").disabled = false;  
+$("render").disabled = false;  
+setStatus("Done! 30 scenes ready. Ab voice MP3 upload karein ya animation preview karein.");
+
+}catch(error){
+setStatus("Error: " + error.message + "\nAPI key, internet connection aur Gemini free-tier quota check karein.");
+}finally{
+btn.disabled = false;
+}
+});
+
+$("downloadScript").addEventListener("click", () => {
+if(storyText) download(new Blob([storyText], {type:"text/plain;charset=utf-8"}), "hindi-horror-script.txt");
+});
+$("audio").addEventListener("change", event => {
+voiceFile = event.target.files?.[0] || null;
+$("audioInfo").textContent = voiceFile ? ${voiceFile.name} · ${(voiceFile.size/1024/1024).toFixed(1)} MB : "No voice file selected.";
+});
+
+const canvas = $("screen"), ctx = canvas.getContext("2d");
+function drawScene(time, index){
+const w = canvas.width, h = canvas.height;
+const scene = scenes[index] || {visual:"A haunted village at night", narration:""};
+const gradient = ctx.createLinearGradient(0,0,0,h);
+gradient.addColorStop(0,"#071126"); gradient.addColorStop(.65,"#20213a"); gradient.addColorStop(1,"#090b15");
+ctx.fillStyle = gradient; ctx.fillRect(0,0,w,h);
+ctx.fillStyle = "#e6e6d0"; ctx.beginPath(); ctx.arc(w*.78,h*.2,55,0,Math.PI2); ctx.fill();
+for(let i=0;i<8;i++){
+const x=iw/7; ctx.fillStyle="#080d18"; ctx.fillRect(x,h*.55,80,h*.45);
+ctx.beginPath(); ctx.moveTo(x-15,h*.55); ctx.lineTo(x+35,h*.35); ctx.lineTo(x+95,h*.55); ctx.fill();
+}
+ctx.fillStyle="#080a12"; ctx.fillRect(w*.35,h*.42,w*.32,h*.35);
+ctx.beginPath(); ctx.moveTo(w*.31,h*.43); ctx.lineTo(w*.51,h*.25); ctx.lineTo(w*.72,h*.43); ctx.fill();
+ctx.fillStyle="#d77b36"; ctx.fillRect(w*.46,h*.53,45,75);
+ctx.fillStyle="#f7c86c"; ctx.fillRect(w*.38,h*.49,30,35); ctx.fillRect(w*.61,h*.49,30,35);
+const gx=w*.18+Math.sin(time/900+index)w.035, gy=h*.62+Math.sin(time/400)12;
+ctx.fillStyle="rgba(220,235,255,.88)"; ctx.beginPath(); ctx.arc(gx,gy-55,35,Math.PI,0);
+ctx.lineTo(gx+35,gy+55); ctx.quadraticCurveTo(gx+20,gy+38,gx,gy+58);
+ctx.quadraticCurveTo(gx-20,gy+38,gx-35,gy+55); ctx.closePath(); ctx.fill();
+ctx.fillStyle="#111a2d"; ctx.beginPath(); ctx.arc(gx-12,gy-55,5,0,7); ctx.arc(gx+12,gy-55,5,0,7); ctx.fill();
+ctx.fillStyle="rgba(0,0,0,.68)"; ctx.fillRect(25,h-145,w-50,110);
+ctx.fillStyle="#fff"; ctx.font=bold ${Math.max(20,w*.023)}px system-ui;
+ctx.fillText(SCENE ${index+1}/30,50,h-100);
+ctx.font=${Math.max(16,w*.018)}px system-ui;
+ctx.fillText(String(scene.narration || scene.visual || "").slice(0,90),50,h-58);
+ctx.fillStyle="#c9c8d9"; ctx.font=${Math.max(14,w*.014)}px system-ui;
+ctx.fillText(String(scene.visual || "").slice(0,110),50,45);
+}
+function preview(){
+if(!scenes.length) return;
+const start=performance.now();
+function tick(now){
+const elapsed=(now-start)/1000, index=Math.min(29,Math.floor(elapsed/10));
+drawScene(elapsed1000,index);
+if(elapsed<300) animId=requestAnimationFrame(tick);
+}
+cancelAnimationFrame(animId); animId=requestAnimationFrame(tick);
+}
+$("preview").addEventListener("click", preview);
+
+$("render").addEventListener("click", async () => {
+if(!scenes.length) return;
+const btn=$("render"); btn.disabled=true;
+$("renderStatus").textContent="Preparing 5-minute recording. Chrome ko open rakhein...";
+const dimensions=$("size").value.split("x").map(Number);
+canvas.width=dimensions[0]; canvas.height=dimensions[1];
+const stream=canvas.captureStream(24);
+let audioContext=null, source=null;
+try{
+if(voiceFile){
+audioContext=new AudioContext();
+const buffer=await audioContext.decodeAudioData(await voiceFile.arrayBuffer());
+source=audioContext.createBufferSource(); source.buffer=buffer;
+const destination=audioContext.createMediaStreamDestination();
+source.connect(destination); source.connect(audioContext.destination);
+destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
+}
+const mimeType=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(type=>MediaRecorder.isTypeSupported(type)) || "";
+const recorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined);
+const chunks=[];
+recorder.ondataavailable=e=>{if(e.data.size) chunks.push(e.data);};
+recorder.onstop=()=>{
+download(new Blob(chunks,{type:recorder.mimeType || "video/webm"}),"hindi-horror-5min.webm");
+stream.getTracks().forEach(track=>track.stop());
+if(audioContext) audioContext.close();
+$("renderStatus").textContent="Recording complete! WebM download start ho gaya. Isko mobile editor mein import karke MP4 720p export karein.";
+btn.disabled=false;
 };
+recorder.onerror=e=>{
+$("renderStatus").textContent="Recording error: " + (e.error?.message || "Unknown error");
+btn.disabled=false;
+};
+recorder.start(1000);
+if(source){await audioContext.resume(); source.start(0);}
+const start=performance.now();
+function frame(now){
+const elapsed=(now-start)/1000, index=Math.min(29,Math.floor(elapsed/10));
+drawScene(elapsed*1000,index);
+$("renderStatus").textContent=Rendering: ${Math.min(300,Math.floor(elapsed))}/300 seconds;
+if(elapsed<300) requestAnimationFrame(frame); else recorder.stop();
+}
+requestAnimationFrame(frame);
+}catch(error){
+stream.getTracks().forEach(track=>track.stop());
+if(audioContext) await audioContext.close().catch(()=>{});
+$("renderStatus").textContent="Render error: " + error.message;
+btn.disabled=false;
+}
+});
 drawScene(0,0);
-</script></body></html>
+</script>
+
+</body>  
+</html>  
