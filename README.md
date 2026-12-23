@@ -3,7 +3,7 @@
 This is a **starter prototype**, not a full Karx Grow clone.
 
 ## What works
-- Calls Gemini 2.5 Flash to create an original Hindi horror script and 30 scene cards.
+- Calls gemini-3.5-flash-lite to create an original Hindi horror script and 30 scene cards.
 - Downloads the Hindi script as TXT.
 - Creates a simple procedural 2D haunted-house/ghost animation on Canvas.
 - Can mix an uploaded narration audio file into the browser recording.
