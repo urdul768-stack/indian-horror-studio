@@ -58,7 +58,7 @@ $('generate').onclick=async()=>{
  $('generate').disabled=true;status('Gemini se story aur 30 scenes ban rahe hain…');
  const prompt=`Write an original Hindi horror story for a 5-minute YouTube video. Return ONLY valid JSON with keys title, intro, ending, scenes. scenes must be exactly 30 objects, each with scene (1-30), duration_seconds (10), narration (Hindi Devanagari, 1-2 sentences), dialogue (Hindi or empty), visual (short visual direction), sound (sound effect idea). Total runtime 300 seconds. Keep character names and appearance consistent. No copyrighted characters or copied story.`;
  try{
-  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/jsones.json();if(!res.ok)throw new Error(data.error?.message||'Gemini API request failed');
+ https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify ('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/jsones.json();if(!res.ok)throw new Error(data.error?.message||'Gemini API request failed');
   const raw=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';const obj=cleanJSON(raw);
   if(!Array.isArray(obj.scenes)||obj.scenes.length!==30)throw new Error('Gemini ne exactly 30 scenes nahi diye. Dobara Generate karein.');
   scenes=obj.scenes;storyText=`${obj.title}\n\n${obj.intro||''}\n\n`+scenes.map(s=>`SCENE ${s.scene}\n${s.narration}\nDialogue: ${s.dialogue||''}\nVisual: ${s.visual}\nSound: ${s.sound}`).join('\n\n')+`\n\n${obj.ending||''}`;
@@ -69,8 +69,7 @@ $('generate').onclick=async()=>{
 };
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('downloadScript').onclick=()=>download(new Blob([storyText],{type:'text/plain;charset=utf-8'}),'hindi-horror-script.txt');
-function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}
-$('audio').onchange=e=>{voiceFile=e.target.files[0]||null;$('audioInfo').textContent=voiceFile?`${voiceFile.name} · ${(voiceFile.size/1024/1024).toFixed(1)} MB`:'No voice file selected.'};
+function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),t'audio').onchange=e=>{voiceFile=e.target.files[0]||null;$('audioInfo').textContent=voiceFile?`${voiceFile.name} · ${(voiceFile.size/1024/1024).toFixed(1)} MB`:'No voice file selected.'};
 const canvas=$('screen'),ctx=canvas.getContext('2d');
 function drawScene(t,idx){
  const w=canvas.width,h=canvas.height,s=scenes[idx]||{visual:'A haunted village at night',narration:''};
